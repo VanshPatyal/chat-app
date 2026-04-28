@@ -1,0 +1,12 @@
+{
+  "name": "chat-app-auth-lambda",
+  "version": "1.0.0",
+  "description": "Auth REST API Lambda for ChatApp",
+  "main": "auth.js",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1037.0",
+    "@aws-sdk/lib-dynamodb": "^3.1037.0",
+    "nodemailer": "^8.0.7",
+    "uuid": "^9.0.0"
+  }
+}
