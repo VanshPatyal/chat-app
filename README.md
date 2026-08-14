@@ -1,184 +1,160 @@
-# 💬 Real-Time Chat App — AWS Serverless
+# Chat App
 
-A WhatsApp Web-style chat application built on AWS serverless architecture.  
-This repo contains **only application code** — AWS resources must be configured separately.
+![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react)
+![WebSockets](https://img.shields.io/badge/WebSockets-Enabled-010101?logo=socket.io)
+![AWS](https://img.shields.io/badge/AWS-Serverless-FF9900?logo=amazonaws)
 
----
+A real-time chat application built with React on the frontend and a Node.js backend with WebSocket support. The project supports local development and can also be extended to a serverless AWS deployment using API Gateway, Lambda, and DynamoDB.
 
-## 📁 Folder Structure
+## Live Local Access
 
-```
+When running locally, open these URLs in your browser:
+
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:8085
+
+## Features
+
+- User registration and login flow
+- Real-time chat using WebSockets
+- Friend/user list and active conversation UI
+- Online/offline presence updates
+- Persistent message handling for local and cloud storage
+- Responsive front-end experience
+- AWS-ready architecture for scaling and deployment
+
+## Tech Stack
+
+- Frontend: React, JavaScript, CSS
+- Backend: Node.js, Express
+- Real-time layer: WebSockets
+- Cloud-ready services: AWS Lambda, API Gateway, DynamoDB
+
+## Project Structure
+
+```text
 chat-app/
-│
-├── frontend/                         # React application
+├── backend/
+│   ├── handlers/
+│   ├── utils/
+│   ├── .env.example
+│   ├── package.json
+│   └── server.js
+├── frontend/
 │   ├── src/
-│   │   ├── App.jsx                   # Root component + login screen
-│   │   ├── App.css                   # All styles
-│   │   ├── index.js                  # React entry point
-│   │   ├── hooks/
-│   │   │   └── useWebSocket.js       # WS connect/send/reconnect logic
-│   │   └── components/
-│   │       ├── ChatWindow.jsx        # Header + messages + input
-│   │       ├── MessageList.jsx       # Scrollable message bubbles
-│   │       ├── MessageInput.jsx      # Textarea + send button
-│   │       └── UserList.jsx          # Contact sidebar
-│   ├── .env.example                  # Environment variable template
-│   └── package.json
-│
-└── backend/                          # AWS Lambda handlers (Node.js)
-    ├── handlers/
-    │   ├── connect.js                # $connect route
-    │   ├── disconnect.js             # $disconnect route
-    │   └── message.js                # sendMessage route
-    ├── utils/
-    │   ├── dynamo.js                 # DynamoDB CRUD helpers
-    │   └── wsClient.js               # API Gateway push helper
-    ├── .env.example                  # Environment variable template
-    └── package.json
+│   ├── .env.example
+│   ├── package.json
+│   └── public/
+├── README.md
+├── README_WORKING.md
+├── SETUP_GUIDE.md
+├── TODO.md
+└── .gitignore
 ```
 
----
+## Quick Start
 
-## ⚙️ Environment Variables
+### 1. Install backend dependencies
 
-### Backend (Lambda environment variables)
-
-| Variable             | Description                                              | Example                                                    |
-|----------------------|----------------------------------------------------------|------------------------------------------------------------|
-| `AWS_REGION`         | AWS region where resources are deployed                  | `us-east-1`                                                |
-| `WEBSOCKET_ENDPOINT` | HTTP endpoint for pushing to connections                 | `https://abc123.execute-api.us-east-1.amazonaws.com/dev`   |
-| `CONNECTIONS_TABLE`  | DynamoDB table for active WebSocket connections          | `ChatConnections`                                          |
-| `MESSAGES_TABLE`     | DynamoDB table for stored chat messages                  | `ChatMessages`                                             |
-| `USERS_TABLE`        | DynamoDB table for user profile and status               | `ChatUsers`                                                |
-
-### Frontend (.env)
-
-| Variable                    | Description                             | Example                                                   |
-|-----------------------------|-----------------------------------------|-----------------------------------------------------------|
-| `REACT_APP_WEBSOCKET_URL`   | WebSocket URL from API Gateway stage    | `wss://abc123.execute-api.us-east-1.amazonaws.com/dev`    |
-
----
-
-## 📦 DynamoDB Table Schemas
-
-### `ChatConnections`
-| Attribute      | Type   | Key           | Notes                             |
-|----------------|--------|---------------|-----------------------------------|
-| `connectionId` | String | Partition key | API Gateway connection ID         |
-| `userId`       | String | GSI key       | Index name: `userId-index`        |
-| `connectedAt`  | String |               | ISO timestamp                     |
-| `ttl`          | Number |               | Unix epoch — auto-expire in 24 hrs|
-
-### `ChatMessages`
-| Attribute        | Type   | Key           | Notes                              |
-|------------------|--------|---------------|------------------------------------|
-| `conversationId` | String | Partition key | Sorted pair e.g. `alice#bob`       |
-| `timestamp`      | String | Sort key      | ISO 8601 — enables range queries   |
-| `messageId`      | String |               | UUID                               |
-| `fromUserId`     | String |               |                                    |
-| `toUserId`       | String |               |                                    |
-| `message`        | String |               | Message text                       |
-
-### `ChatUsers`
-| Attribute   | Type   | Key           | Notes                             |
-|-------------|--------|---------------|-----------------------------------|
-| `userId`    | String | Partition key |                                   |
-| `status`    | String |               | `"online"` \| `"offline"`         |
-| `lastSeen`  | String |               | ISO timestamp, set on disconnect  |
-
----
-
-## 📨 WebSocket Payload Formats
-
-### Client → Server (sending a message)
-```json
-{
-  "action": "sendMessage",
-  "toUserId": "bob",
-  "message": "Hello Bob!"
-}
-```
-> `action` must match the route key configured in API Gateway.
-
-### Server → Client (incoming message)
-```json
-{
-  "type": "message",
-  "messageId": "550e8400-e29b-41d4-a716-446655440000",
-  "fromUserId": "alice",
-  "toUserId": "bob",
-  "message": "Hello Bob!",
-  "conversationId": "alice#bob",
-  "timestamp": "2024-01-15T10:30:00.000Z"
-}
-```
-
-### Server → Client (message confirmed, echoed to sender)
-```json
-{
-  "type": "message_sent",
-  "messageId": "550e8400-e29b-41d4-a716-446655440000",
-  "fromUserId": "alice",
-  "toUserId": "bob",
-  "message": "Hello Bob!",
-  "conversationId": "alice#bob",
-  "timestamp": "2024-01-15T10:30:00.000Z"
-}
-```
-
-### Server → Client (status update)
-```json
-{
-  "type": "status_update",
-  "userId": "alice",
-  "status": "offline"
-}
-```
-
-### WebSocket Connection URL
-```
-wss://<api-id>.execute-api.<region>.amazonaws.com/<stage>?userId=alice
-```
-
----
-
-## 🚀 Quick Start
-
-### Backend
 ```bash
 cd chat-app/backend
 npm install
-# Deploy each handler/ file to its respective Lambda function
 ```
 
-### Frontend
+### 2. Install frontend dependencies
+
+```bash
+cd ../frontend
+npm install
+```
+
+### 3. Configure environment variables
+
+Copy and update the env files:
+
+```bash
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+```
+
+For local development, use:
+
+```env
+# frontend/.env
+REACT_APP_WEBSOCKET_URL=ws://localhost:8085
+```
+
+### 4. Start the backend
+
+```bash
+cd chat-app/backend
+npm start
+```
+
+The backend should be running at:
+
+- http://localhost:8085
+
+### 5. Start the frontend
+
+Open a second terminal:
+
 ```bash
 cd chat-app/frontend
-cp .env.example .env
-# Fill in REACT_APP_WEBSOCKET_URL
-npm install
-npm start        # Dev server at http://localhost:3000
-npm run build    # Production build → upload to S3
+npm start
 ```
 
----
+The frontend should load at:
 
-## 🔁 API Gateway Route Mapping
+- http://localhost:3000
 
-| Route Key      | Lambda Handler         |
-|----------------|------------------------|
-| `$connect`     | `handlers/connect.js`  |
-| `$disconnect`  | `handlers/disconnect.js` |
-| `sendMessage`  | `handlers/message.js`  |
+## Environment Variables
 
----
+### Backend
 
-## 🔄 Reconnection Logic
+| Variable | Description | Example |
+|---|---|---|
+| `AWS_REGION` | AWS region for deployment | `us-east-1` |
+| `WEBSOCKET_ENDPOINT` | API Gateway endpoint URL | `https://abc123.execute-api.us-east-1.amazonaws.com/dev` |
+| `CONNECTIONS_TABLE` | Active connection tracking table | `ChatConnections` |
+| `MESSAGES_TABLE` | Stored chat messages table | `ChatMessages` |
+| `USERS_TABLE` | User status/profile table | `ChatUsers` |
 
-The `useWebSocket` hook implements exponential backoff:
-- Attempt 1: waits 1 second
-- Attempt 2: waits 2 seconds
-- Attempt 3: waits 4 seconds
-- ...up to 5 attempts, then stops
+### Frontend
 
-Reconnection is skipped on manual/intentional disconnects (WebSocket close code `1000`).
+| Variable | Description | Example |
+|---|---|---|
+| `REACT_APP_WEBSOCKET_URL` | WebSocket endpoint | `ws://localhost:8085` or `wss://...amazonaws.com/dev` |
+
+## AWS Deployment Notes
+
+This app is designed to be AWS-ready, with support for:
+
+- API Gateway WebSocket API
+- Lambda handlers for connect/disconnect/message events
+- DynamoDB tables for connections, users, and messages
+- Frontend hosted via a static site or React build deployment
+
+For a full deployment walkthrough, see:
+
+- [SETUP_GUIDE.md](SETUP_GUIDE.md)
+- [README_WORKING.md](README_WORKING.md)
+- [TODO.md](TODO.md)
+
+## Usage
+
+1. Open http://localhost:3000
+2. Register a new account or sign in
+3. Start a chat with a user from the list
+4. Send messages in real time
+
+## Notes
+
+- The backend local server uses port `8085`
+- The frontend local app uses port `3000`
+- For AWS deployment, replace the WebSocket URL in the frontend `.env` file with the deployed API Gateway WebSocket URL
+
+## Summary
+
+This project demonstrates a practical real-time messaging platform with modern front-end interactions and an architecture that can scale into a serverless AWS environment. It is a strong starting point for learning WebSockets, full-stack application design, and cloud deployment workflows.

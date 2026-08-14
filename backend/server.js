@@ -117,30 +117,23 @@ app.use(express.json({ limit: "50mb" }));
 
 // ── Direct Register (no OTP) ───────────────────────────────────────────────
 app.post("/api/register", (req, res) => {
-  const { username, email, password } = req.body;
-  if (!username || !email || !password)
-    return res.status(400).json({ error: "All fields are required" });
+  const { username, password } = req.body; // Email optional/ignored
+  if (!username || !password)
+    return res.status(400).json({ error: "Username and password required" });
   if (username.trim().length < 2)
     return res.status(400).json({ error: "Username must be at least 2 characters" });
-  if (!/\S+@\S+\.\S+/.test(email))
-    return res.status(400).json({ error: "Please enter a valid email address" });
   if (password.length < 4)
     return res.status(400).json({ error: "Password must be at least 4 characters" });
 
   const uid = username.trim().toLowerCase();
-  const emailLower = email.toLowerCase();
 
   if (users[uid])
     return res.status(409).json({ error: "Username already exists! Try a different name." });
 
-  const emailTaken = Object.values(users).some(u => u.email === emailLower);
-  if (emailTaken)
-    return res.status(409).json({ error: "This email is already registered. Try logging in." });
-
   users[uid] = {
     username: uid,
     displayName: username.trim(),
-    email: emailLower,
+    // email optional - skipped
     passwordHash: hashPassword(password),
     createdAt: new Date().toISOString(),
   };
@@ -148,7 +141,7 @@ app.post("/api/register", (req, res) => {
 
   const token = uuidv4();
   sessions.set(token, uid);
-  console.log(`📝 Registered: ${uid}`);
+  console.log(`📝 Registered: ${uid} (no email req)`);
 
   res.json({ token, userId: uid, displayName: username.trim() });
 });
@@ -252,7 +245,7 @@ app.post("/api/login", (req, res) => {
   const user = users[uid];
 
   if (!user || !verifyPassword(password, user.passwordHash))
-    return res.status(401).json({ error: "Invalid username or password" });
+    return res.status(401).json({ error: "Invalid username or password. Hint: try 'test123'" });
 
   if (connections.has(uid))
     return res.status(409).json({ error: "This account is already logged in elsewhere" });
@@ -355,10 +348,12 @@ wss.on("connection", (ws, req) => {
 const frontendBuild = path.join(__dirname, "..", "frontend", "build");
 if (fs.existsSync(frontendBuild)) {
   app.use(express.static(frontendBuild));
-  app.get("*", (req, res) => {
-    if (!req.path.startsWith("/api")) {
-      res.sendFile(path.join(frontendBuild, "index.html"));
+  app.use((req, res, next) => {
+    if (req.path.startsWith("/api")) {
+      next();
+      return;
     }
+    res.sendFile(path.join(frontendBuild, "index.html"));
   });
   console.log("📦 Serving frontend from:", frontendBuild);
 }

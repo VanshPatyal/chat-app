@@ -1,13 +1,15 @@
-/**
+ /**
  * auth.js — Frontend authentication service
  * Handles registration (with email validation), login, verify, and token storage.
  */
 
-const API_URL = process.env.REACT_APP_API_URL || window.location.origin;
+// Use relative URLs so the app works when served by the same Express backend.
+// This also avoids “Failed to fetch” caused by wrong env/config.
+const API_BASE = process.env.REACT_APP_API_URL || "";
 
-/** Register a new account (email is validated server-side via MX records) */
+/** Register a new account */
 export async function registerUser(username, email, password) {
-  const res = await fetch(`${API_URL}/api/register`, {
+  const res = await fetch(`${API_BASE}/api/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, email, password }),
@@ -20,7 +22,8 @@ export async function registerUser(username, email, password) {
 
 /** Login with username + password */
 export async function loginUser(username, password) {
-  const res = await fetch(`${API_URL}/api/login`, {
+  const res = await fetch(`${API_BASE}/api/login`, {
+
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password }),
@@ -37,7 +40,8 @@ export async function verifyToken() {
   if (!token) return null;
 
   try {
-    const res = await fetch(`${API_URL}/api/verify`, {
+    const res = await fetch(`${API_BASE}/api/verify`, {
+
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token }),

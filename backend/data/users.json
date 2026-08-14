@@ -1,0 +1,42 @@
+{
+  "testuser": {
+    "username": "testuser",
+    "displayName": "testuser",
+    "email": "test@test.com",
+    "passwordHash": "f4b53f70c5e8af656af6f587e2c5ac6f:fb335653cffc7946475af303091b3652d7d428475bfb1f22cee3376f87cbbb3e6aeb3ad3ce0803996c05c18a9d633e4d5c403c86396b12fe22b595918376ae6b",
+    "createdAt": "2026-04-28T08:19:20.822Z"
+  },
+  "patyal": {
+    "username": "patyal",
+    "displayName": "patyal",
+    "email": "vanshpatyal26@gmail.com",
+    "passwordHash": "1bcc35ebe0532f99098b179fe5d33972:eb3ddb104152dfc3f97a7ac917c9ecc3192afc10e1c83787de60fd35c39f7c13dc67bbf9c4b0a694fe30ba333976d25457737c03fd167ecd0096480dc9aaa816",
+    "createdAt": "2026-04-28T09:07:29.331Z"
+  },
+  "vansh": {
+    "username": "vansh",
+    "displayName": "vansh",
+    "email": "vanshpatyal321@gmail.com",
+    "passwordHash": "d5e51a5f0bcfe1287607ff8fb86ca293:fd6e2305de84a092b01ee731adacf00aa2ea093c0df8fd2358d1cd93a473772b05b3523d41df7802ee16293b789d5945f8edc23c5a89f772a4007bd69612e020",
+    "createdAt": "2026-04-28T09:22:06.754Z"
+  },
+  "shubh": {
+    "username": "shubh",
+    "displayName": "shubh",
+    "email": "shubhkurmi@gmail.com",
+    "passwordHash": "4bea644c6ea6dbc13257ce9c66fcdc17:3d0ea2f09f1a42597f6686786d78b27eb512001fdfccd7cbef1a898536463a2f088006d10fc646e9935ebd893f978300f9dde18f0737e00258cb2757e835b505",
+    "createdAt": "2026-04-28T09:37:57.220Z"
+  },
+  "nitish": {
+    "username": "nitish",
+    "displayName": "nitish",
+    "passwordHash": "d0d2c4d2c08da0c3240777d096211a92:8a657f277d3e2f4fbbb724e36556f7ddad7bb28ed083de4140d31e6271c1ef606d14e0c1681d8f78e9d4f18d3bf24659f5d81b3668622995533ef54c423a3eab",
+    "createdAt": "2026-05-04T07:37:13.668Z"
+  },
+  "testuser123": {
+    "username": "testuser123",
+    "displayName": "testuser123",
+    "passwordHash": "b62b3e23b24c482e4157140f9af2997d:c883cd1068aceb547012ca3f0a8994e689c7f4b832a8c61f1a5b81999b3a354bb14ae82e02a38033c611825beaf01d609392b5bd3e6cb21a37d310161548024e",
+    "createdAt": "2026-05-16T08:54:19.799Z"
+  }
+}
